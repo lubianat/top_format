@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microscopy Format Poll — Model Consensus</title>
+<style>
+  :root {
+    --bg: #0d0f12;
+    --panel: #14171c;
+    --panel-line: #262b33;
+    --ink: #eef1f4;
+    --ink-dim: #8a93a0;
+    --ink-faint: #565f6b;
+    --cyan: #2fe6d6;
+    --magenta: #ff4fa3;
+    --amber: #ffc857;
+    --win: #2fe6d6;
+    --mono: "SFMono-Regular", "JetBrains Mono", "Menlo", "Consolas", monospace;
+    --sans: "Inter", "Helvetica Neue", -apple-system, system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(80% 60% at 15% -10%, rgba(47,230,214,0.08), transparent 60%),
+      radial-gradient(70% 50% at 100% 0%, rgba(255,79,163,0.07), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ---- masthead ---- */
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 18px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 0 4px rgba(47,230,214,0.15);
+  }
+
+  h1 {
+    font-size: clamp(30px, 6vw, 52px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    margin: 0 0 20px;
+  }
+  h1 .hl { color: var(--magenta); }
+
+  .prompt {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-left: 3px solid var(--amber);
+    border-radius: 4px;
+    padding: 14px 16px;
+    margin: 0 0 28px;
+  }
+  .prompt .q { color: var(--ink-dim); display: block; margin-bottom: 4px; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-dim);
+    margin-bottom: 44px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--panel-line);
+  }
+  .meta b { color: var(--ink); font-weight: 600; }
+
+  /* ---- section headers ---- */
+  .sec-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 20px;
+  }
+
+  /* ---- ranked channel bars ---- */
+  .bars { display: flex; flex-direction: column; gap: 14px; margin-bottom: 56px; }
+  .row {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  .rank-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-faint);
+    text-align: right;
+  }
+  .row.top .rank-num { color: var(--win); }
+
+  .bar-block { min-width: 0; }
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .fmt-name {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .row.top .fmt-name { color: var(--win); }
+  .fmt-stat {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-dim);
+    white-space: nowrap;
+  }
+  .fmt-stat b { color: var(--ink); }
+
+  .track {
+    height: 10px;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    width: 0;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--magenta), var(--cyan));
+    transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .row.top .fill {
+    background: linear-gradient(90deg, var(--cyan), #9dfff5);
+    box-shadow: 0 0 16px rgba(47,230,214,0.4);
+  }
+
+  /* ---- per-model grid ---- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 6px;
+    padding: 16px;
+  }
+  .card .model {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-dim);
+    margin-bottom: 10px;
+    word-break: break-all;
+  }
+  .card .pick {
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .card .pick .swatch {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .card .conf {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--panel-line);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+  footer a { color: var(--cyan); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  .empty {
+    font-family: var(--mono);
+    color: var(--amber);
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 6px;
+    padding: 20px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="eyebrow">Model consensus assay</p>
+    <h1>Which microscopy format do the models <span class="hl">agree</span> on?</h1>
+
+    <div class="prompt">
+      <span class="q">Prompt sent to every model</span>
+      <span id="prompt-text">—</span>
+    </div>
+
+    <div class="meta" id="meta"></div>
+
+    <p class="sec-label">Overall ranking — pooled across all models &amp; runs</p>
+    <div class="bars" id="bars"></div>
+
+    <p class="sec-label">Per-model top pick</p>
+    <div class="grid" id="grid"></div>
+
+    <footer>
+      Generated by <b>microscopy_poll.py</b> via the OpenRouter API ·
+      <span id="foot-time">—</span> ·
+      <a href="https://openrouter.ai/models" target="_blank" rel="noopener">model reference</a>
+    </footer>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      const D = window.POLL_DATA;
+      const $ = (id) => document.getElementById(id);
+
+      if (!D) {
+        document.querySelector(".wrap").innerHTML =
+          '<div class="empty">No data.js found. Run <b>python microscopy_poll.py</b> first — it writes data.js next to this page.</div>';
+        return;
+      }
+
+      $("prompt-text").textContent = D.prompt;
+      $("foot-time").textContent = D.generated_at || "";
+
+      const modelCount = Object.keys(D.per_model || {}).length;
+      const totalRuns = (D.overall_rank || []).reduce((s, [, c]) => s + c, 0);
+      $("meta").innerHTML = [
+        ["Models", modelCount],
+        ["Runs / model", D.runs_per_model],
+        ["Total responses", totalRuns]
+      ].map(([k, v]) => `${k}: <b>${v}</b>`).join("");
+
+      // ---- ranked bars ----
+      const rank = D.overall_rank || [];
+      const max = rank.length ? rank[0][1] : 1;
+      $("bars").innerHTML = rank.map(([fmt, count], i) => {
+        const pct = totalRuns ? (100 * count / totalRuns) : 0;
+        const width = max ? (100 * count / max) : 0;
+        return `
+          <div class="row ${i === 0 ? "top" : ""}">
+            <div class="rank-num">${String(i + 1).padStart(2, "0")}</div>
+            <div class="bar-block">
+              <div class="bar-head">
+                <span class="fmt-name">${esc(fmt)}</span>
+                <span class="fmt-stat"><b>${count}</b> · ${pct.toFixed(1)}%</span>
+              </div>
+              <div class="track"><div class="fill" data-w="${width}"></div></div>
+            </div>
+          </div>`;
+      }).join("");
+
+      // animate fills after layout
+      requestAnimationFrame(() => {
+        document.querySelectorAll(".fill").forEach((el) => {
+          el.style.width = el.dataset.w + "%";
+        });
+      });
+
+      // ---- per-model cards ----
+      const per = D.per_model || {};
+      $("grid").innerHTML = Object.keys(per).map((model) => {
+        const counts = Object.entries(per[model]).sort((a, b) => b[1] - a[1]);
+        if (!counts.length) {
+          return card(model, "—", "no responses");
+        }
+        const [topFmt, topCount] = counts[0];
+        const runs = counts.reduce((s, [, c]) => s + c, 0);
+        return card(model, topFmt, `${topCount}/${runs} runs`);
+      }).join("");
+
+      function card(model, pick, conf) {
+        return `
+          <div class="card">
+            <div class="model">${esc(model)}</div>
+            <div class="pick"><span class="swatch"></span>${esc(pick)}</div>
+            <div class="conf">${esc(conf)}</div>
+          </div>`;
+      }
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+      }
+    })();
+  </script>
+</body>
+</html>
